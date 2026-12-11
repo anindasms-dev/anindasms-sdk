@@ -145,7 +145,10 @@ curl -X GET "https://anindasms.com/api/v1/balance" \
   "data": {
     "balance": 150.00,
     "currency": "TRY",
-    "formatted": "₺150,00"
+    "formatted": "₺150,00",
+    "balance_usd": 4.545,
+    "formatted_usd": "$4.55",
+    "usd_try_rate": 33.0
   }
 }
 ```
@@ -174,8 +177,8 @@ Returns the same country list as the website. Country codes are ISO-2 (`TR`, `US
   "data": {
     "service": "wa",
     "countries": [
-      { "country": "TR", "name": "Turkey", "price_from": 38.82, "formatted": "₺38,82", "stock": 412, "available": true },
-      { "country": "GB", "name": "United Kingdom", "price_from": 24.50, "formatted": "₺24,50", "stock": 1280, "available": true }
+      { "country": "TR", "name": "Turkey", "price_from": 38.82, "price_from_usd": 1.176, "formatted": "₺38,82", "formatted_usd": "$1.18", "stock": 412, "available": true },
+      { "country": "GB", "name": "United Kingdom", "price_from": 24.50, "price_from_usd": 0.742, "formatted": "₺24,50", "formatted_usd": "$0.74", "stock": 1280, "available": true }
     ]
   }
 }
@@ -198,8 +201,8 @@ Returns **every offer** (`Service 1`, `Service 2` …) with price and stock, ide
     "price": 38.82,
     "currency": "TRY",
     "offers": [
-      { "offer": "1", "name": "Service 1", "price": 38.82, "stock": 412, "available": true },
-      { "offer": "2", "name": "Service 2", "price": 41.10, "stock": 90, "available": true }
+      { "offer": "1", "name": "Service 1", "price": 38.82, "price_usd": 1.176, "stock": 412, "available": true },
+      { "offer": "2", "name": "Service 2", "price": 41.10, "price_usd": 1.245, "stock": 90, "available": true }
     ]
   }
 }
@@ -223,6 +226,7 @@ curl -X POST "https://anindasms.com/api/v1/order" \
     "country": "TR",
     "service": "wa",
     "cost": 12.50,
+    "cost_usd": 0.379,
     "status": "waiting",
     "expires_at": "2026-10-24 14:12:10"
   }

@@ -14,6 +14,7 @@ Latest first. Versions follow [Semantic Versioning](https://semver.org/).
 - **Website-identical pricing:** API prices include the same provider/service markup and your **VIP tier discount**, and orders are charged the same amount.
 - **VIP-based rate limits:** per-minute API limits follow your VIP tier (unlimited for tiers configured as unlimited).
 - **All API responses and error messages are now in English.**
+- **USD prices:** every price is also returned in USD (price_usd, price_from_usd, cost_usd, alance_usd, ormatted_usd, plus usd_try_rate). Charges are still deducted from your TRY balance at the site rate — no currency conversion needed on your side.
 
 ### 🔁 Changed (breaking)
 - `GET /prices` now **requires both** `service` and `country` (use `/countries` to list countries).

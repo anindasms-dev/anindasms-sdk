@@ -14,6 +14,7 @@ En yeni sürüm üstte. Sürümler [Semantic Versioning](https://semver.org/lang
 - **Siteyle aynı fiyat:** API fiyatları sitedeki sağlayıcı/servis kârını ve **VIP kademe indiriminizi** içerir; sipariş de aynı tutardan tahsil edilir.
 - **VIP kademesine göre limit:** dakikalık API limitiniz VIP kademenize göre belirlenir (sınırsız tanımlı kademelerde limit yoktur).
 - **Tüm API yanıtları ve hata mesajları artık İngilizce.**
+- **USD fiyat:** tüm fiyatlar artık USD olarak da döner (price_usd, price_from_usd, cost_usd, alance_usd, ormatted_usd ve usd_try_rate). Ücret yine TL bakiyenizden, sitedeki kurla düşülür — sizin tarafınızda kur çevirmesine gerek yok.
 
 ### 🔁 Değişenler (uyumsuz)
 - `GET /prices` artık `service` ve `country` parametrelerinin **ikisini de** ister (ülkeleri listelemek için `/countries`).
