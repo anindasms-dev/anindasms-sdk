@@ -11,6 +11,8 @@
 [![.NET](https://img.shields.io/badge/.NET-6.0%2B-512BD4.svg)](csharp/)
 [![Go](https://img.shields.io/badge/Go-1.18%2B-00ADD8.svg)](go/)
 
+> 📝 **Son sürüm: v1.2.0 (11.12.2026)** — [Güncelleme notlarını görün](CHANGELOG.tr.md)
+
 > 🌍 **Dil / Language:** **Türkçe** | [🇬🇧 Switch to English Documentation (README.md)](README.md)
 
 Bu depo, [AnındaSMS](https://anindasms.com) platformunun **REST API v1** uç noktalarının detaylı dokümantasyonunu ve 5 farklı dilde hazırlanmış resmi açık kaynak istemci kütüphanelerini (**SDK**) içerir. AnındaSMS, geliştiriciler için tek bir çatı altında 5 temel servis sunar:
@@ -159,12 +161,22 @@ curl -X GET "https://anindasms.com/api/v1/services" \
   -H "Authorization: Bearer SIZIN_API_KEYINIZ"
 ```
 
+### 3b. Servise Göre Ülkeler (`GET /countries`)
+```bash
+curl -X GET "https://anindasms.com/api/v1/countries?service=wa" \
+  -H "Authorization: Bearer SIZIN_API_KEYINIZ"
+```
+Sitedeki ülke listesinin aynısını döner. Ülke kodları ISO-2'dir (`TR`, `US`, `GB` …); fiyatlara VIP indiriminiz dahildir.
+
+
 ### 4. Ülke Fiyatları ve Stok (`GET /prices`)
 Belirli bir servis veya ülke için güncel fiyat ve stok durumunu döner.
 ```bash
-curl -X GET "https://anindasms.com/api/v1/prices?service=wa&country=62" \
+curl -X GET "https://anindasms.com/api/v1/prices?service=wa&country=TR" \
   -H "Authorization: Bearer SIZIN_API_KEYINIZ"
 ```
+
+Sitedeki gibi **tüm teklifleri** (`Service 1`, `Service 2` …) fiyat ve stokla döner. Seçtiğiniz teklifin `offer` değerini `POST /order`'a gönderin (boş bırakılırsa en ucuz stoklu teklif alınır). SDK: `countries(service)`, `prices(service, country)`, `createOrder(service, country, offer)`.
 
 ### 5. Numara Siparişi Oluştur (`POST /order`)
 Belirtilen servis ve ülke için geçici sanal numara tahsis eder.
@@ -172,7 +184,7 @@ Belirtilen servis ve ülke için geçici sanal numara tahsis eder.
 curl -X POST "https://anindasms.com/api/v1/order" \
   -H "Authorization: Bearer SIZIN_API_KEYINIZ" \
   -H "Content-Type: application/json" \
-  -d '{"service":"wa","country":"62"}'
+  -d '{"service":"wa","country":"TR","offer":"1"}'
 ```
 **Örnek Yanıt:**
 ```json
@@ -180,8 +192,8 @@ curl -X POST "https://anindasms.com/api/v1/order" \
   "success": true,
   "data": {
     "order_id": 58231,
-    "phone": "+628123456789",
-    "country": "62",
+    "phone": "+905551234567",
+    "country": "TR",
     "service": "wa",
     "cost": 12.50,
     "status": "waiting",
@@ -484,7 +496,7 @@ use AnindaSms\Client;
 $client = new Client('SIZIN_API_KEYINIZ');
 
 // 1. SMS Onay
-$order = $client->createOrder('wa', '62');
+$order = $client->createOrder('wa', 'TR');
 echo "Telefon: " . $order['phone'] . PHP_EOL;
 $sms = $client->waitForCode($order['order_id']);
 echo "SMS Kodu: " . $sms['code'] . PHP_EOL;
@@ -522,7 +534,7 @@ from anindasms import Client
 client = Client("SIZIN_API_KEYINIZ")
 
 # 1. SMS Onay
-order = client.create_order("wa", "62")
+order = client.create_order("wa", "TR")
 print("Telefon:", order["phone"])
 sms = client.wait_for_code(order["order_id"])
 print("SMS Kodu:", sms["code"])
@@ -561,7 +573,7 @@ const client = new AnindaSMS("SIZIN_API_KEYINIZ");
 
 async function main() {
   // 1. SMS Onay
-  const order = await client.createOrder("wa", "62");
+  const order = await client.createOrder("wa", "TR");
   console.log("Telefon:", order.phone);
   const sms = await client.waitForCode(order.order_id);
   console.log("SMS Kodu:", sms.code);
@@ -599,7 +611,7 @@ using AnindaSms;
 var client = new AnindaSmsClient("SIZIN_API_KEYINIZ");
 
 // 1. SMS Onay
-var order = await client.CreateOrderAsync("wa", "62");
+var order = await client.CreateOrderAsync("wa", "TR");
 Console.WriteLine($"Telefon: {order.GetProperty("phone").GetString()}");
 var sms = await client.WaitForCodeAsync(order.GetProperty("order_id").GetInt32());
 Console.WriteLine($"Kod: {sms.GetProperty("code").GetString()}");
@@ -643,7 +655,7 @@ func main() {
 	client := anindasms.NewClient("SIZIN_API_KEYINIZ")
 
 	// 1. SMS Onay
-	order, err := client.CreateOrder("wa", "62", "")
+	order, err := client.CreateOrder("wa", "TR", "")
 	if err != nil {
 		panic(err)
 	}

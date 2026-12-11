@@ -25,7 +25,7 @@ class AnindaSMS {
     const headers = {
       'Authorization': `Bearer ${this.apiKey}`,
       'Accept': 'application/json',
-      'User-Agent': 'anindasms-node/1.0.0'
+      'User-Agent': 'anindasms-node/1.2.0'
     };
 
     const options = { method, headers };
@@ -71,16 +71,21 @@ class AnindaSMS {
     return res.services || [];
   }
 
-  /** Fiyat ve stok bilgisi */
-  async prices(service, country = null) {
+  /** Countries available for a service (same list as the website) */
+  async countries(service) {
     const qs = new URLSearchParams({ service });
-    if (country) qs.set('country', country);
+    return this._request('GET', `/countries?${qs.toString()}`);
+  }
+
+  /** All offers (Service 1, Service 2 ...) for a service + ISO-2 country; VIP discount included */
+  async prices(service, country) {
+    const qs = new URLSearchParams({ service, country });
     return this._request('GET', `/prices?${qs.toString()}`);
   }
 
-  /** Numara siparişi */
-  async createOrder(service, country, operator = 'any') {
-    return this._request('POST', '/order', { service, country, operator });
+  /** Create an order. offer = offers[].offer from prices(); 'any' = cheapest in-stock offer */
+  async createOrder(service, country, offer = 'any') {
+    return this._request('POST', '/order', { service, country, offer });
   }
 
   /** Sipariş durumu */

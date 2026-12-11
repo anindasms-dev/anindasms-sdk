@@ -1,6 +1,6 @@
 {
   "name": "anindasms",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "Official Node.js SDK for AnindaSMS API (SMS Verification, Rental, Proxy, eSIM, Temporary Mail)",
   "main": "index.js",
   "types": "index.d.ts",

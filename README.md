@@ -1,6 +1,7 @@
 # AnindaSMS — Official REST API v1 & Multi-Language SDKs
 
 [![API Version](https://img.shields.io/badge/API-v1-blue.svg)](https://anindasms.com/api)
+[![SDK Version](https://img.shields.io/badge/SDK-v1.2.0-brightgreen.svg)](CHANGELOG.md)
 [![Countries](https://img.shields.io/badge/Countries-200%2B-orange.svg)](https://anindasms.com/api)
 [![Services](https://img.shields.io/badge/Services-5000%2B-red.svg)](https://anindasms.com/api)
 [![Features](https://img.shields.io/badge/Features-SMS%20%7C%20Rent%20%7C%20Proxy%20%7C%20eSIM%20%7C%20Mail-success.svg)](https://anindasms.com/api)
@@ -10,6 +11,8 @@
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933.svg)](node/)
 [![.NET](https://img.shields.io/badge/.NET-6.0%2B-512BD4.svg)](csharp/)
 [![Go](https://img.shields.io/badge/Go-1.18%2B-00ADD8.svg)](go/)
+
+> 📝 **Latest: v1.2.0 (2026-12-11)** — [See the changelog / release notes](CHANGELOG.md)
 
 > 🌍 **Language / Dil:** **English** | [🇹🇷 Türkçe Dokümantasyon için tıklayın (README.tr.md)](README.tr.md)
 
@@ -156,18 +159,28 @@ curl -X GET "https://anindasms.com/api/v1/services" \
   -H "Authorization: Bearer YOUR_API_KEY"
 ```
 
-### 4. Prices & Live Stock (`GET /prices`)
+### 3b. Countries for a Service (`GET /countries`)
 ```bash
-curl -X GET "https://anindasms.com/api/v1/prices?service=wa&country=62" \
+curl -X GET "https://anindasms.com/api/v1/countries?service=wa" \
   -H "Authorization: Bearer YOUR_API_KEY"
 ```
+Returns the same country list as the website. Country codes are ISO-2 (`TR`, `US`, `GB` …); prices already include your VIP discount.
+
+
+### 4. Prices & Live Stock (`GET /prices`)
+```bash
+curl -X GET "https://anindasms.com/api/v1/prices?service=wa&country=TR" \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+Returns **every offer** (`Service 1`, `Service 2` …) with price and stock, identical to the website. Send the chosen `offer` value to `POST /order` (omit it for the cheapest in-stock offer). SDK: `countries(service)`, `prices(service, country)`, `createOrder(service, country, offer)`.
 
 ### 5. Create Order / Buy Number (`POST /order`)
 ```bash
 curl -X POST "https://anindasms.com/api/v1/order" \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"service":"wa","country":"62"}'
+  -d '{"service":"wa","country":"TR","offer":"1"}'
 ```
 **Sample Response:**
 ```json
@@ -175,8 +188,8 @@ curl -X POST "https://anindasms.com/api/v1/order" \
   "success": true,
   "data": {
     "order_id": 58231,
-    "phone": "+628123456789",
-    "country": "62",
+    "phone": "+905551234567",
+    "country": "TR",
     "service": "wa",
     "cost": 12.50,
     "status": "waiting",
@@ -478,7 +491,7 @@ use AnindaSms\Client;
 $client = new Client('YOUR_API_KEY');
 
 // 1. SMS Verification
-$order = $client->createOrder('wa', '62');
+$order = $client->createOrder('wa', 'TR');
 echo "Phone: " . $order['phone'] . PHP_EOL;
 $sms = $client->waitForCode($order['order_id']);
 echo "SMS Code: " . $sms['code'] . PHP_EOL;
@@ -516,7 +529,7 @@ from anindasms import Client
 client = Client("YOUR_API_KEY")
 
 # 1. SMS Verification
-order = client.create_order("wa", "62")
+order = client.create_order("wa", "TR")
 print("Phone:", order["phone"])
 sms = client.wait_for_code(order["order_id"])
 print("SMS Code:", sms["code"])
@@ -555,7 +568,7 @@ const client = new AnindaSMS("YOUR_API_KEY");
 
 async function main() {
   // 1. SMS Verification
-  const order = await client.createOrder("wa", "62");
+  const order = await client.createOrder("wa", "TR");
   console.log("Phone:", order.phone);
   const sms = await client.waitForCode(order.order_id);
   console.log("SMS Code:", sms.code);
@@ -593,7 +606,7 @@ using AnindaSms;
 var client = new AnindaSmsClient("YOUR_API_KEY");
 
 // 1. SMS Verification
-var order = await client.CreateOrderAsync("wa", "62");
+var order = await client.CreateOrderAsync("wa", "TR");
 Console.WriteLine($"Phone: {order.GetProperty("phone").GetString()}");
 var sms = await client.WaitForCodeAsync(order.GetProperty("order_id").GetInt32());
 Console.WriteLine($"Code: {sms.GetProperty("code").GetString()}");
@@ -637,7 +650,7 @@ func main() {
 	client := anindasms.NewClient("YOUR_API_KEY")
 
 	// 1. SMS Verification
-	order, err := client.CreateOrder("wa", "62", "")
+	order, err := client.CreateOrder("wa", "TR", "")
 	if err != nil {
 		panic(err)
 	}

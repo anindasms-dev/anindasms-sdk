@@ -85,21 +85,19 @@ namespace AnindaSms
         public Task<JsonElement> BalanceAsync() => RequestAsync(HttpMethod.Get, "/balance");
         public Task<JsonElement> ServicesAsync() => RequestAsync(HttpMethod.Get, "/services");
 
-        public Task<JsonElement> PricesAsync(string service, string country = null)
-        {
-            var url = $"/prices?service={Uri.EscapeDataString(service)}";
-            if (!string.IsNullOrEmpty(country))
-                url += $"&country={Uri.EscapeDataString(country)}";
-            return RequestAsync(HttpMethod.Get, url);
-        }
+        public Task<JsonElement> CountriesAsync(string service) =>
+            RequestAsync(HttpMethod.Get, $"/countries?service={Uri.EscapeDataString(service)}");
 
-        public Task<JsonElement> CreateOrderAsync(string service, string country, string operatorName = "any")
+        public Task<JsonElement> PricesAsync(string service, string country) =>
+            RequestAsync(HttpMethod.Get, $"/prices?service={Uri.EscapeDataString(service)}&country={Uri.EscapeDataString(country)}");
+
+        public Task<JsonElement> CreateOrderAsync(string service, string country, string offer = "any")
         {
             var body = new Dictionary<string, string>
             {
                 { "service", service },
                 { "country", country },
-                { "operator", operatorName ?? "any" }
+                { "offer", offer ?? "any" }
             };
             return RequestAsync(HttpMethod.Post, "/order", body);
         }

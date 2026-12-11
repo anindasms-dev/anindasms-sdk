@@ -6,7 +6,7 @@ import urllib.request
 from typing import Any, Dict, List, Optional
 
 DEFAULT_BASE_URL = "https://anindasms.com/api/v1"
-VERSION = "1.0.0"
+VERSION = "1.2.0"
 
 
 class AnindaSMSError(Exception):
@@ -22,7 +22,7 @@ class Client:
     """AnındaSMS REST API istemcisi.
 
     >>> client = Client("YOUR_API_KEY")
-    >>> order = client.create_order("wa", "62")
+    >>> order = client.create_order("wa", "TR")
     >>> sms = client.wait_for_code(order["order_id"])
     """
 
@@ -44,15 +44,18 @@ class Client:
     def services(self) -> List[Dict[str, Any]]:
         return self._request("GET", "/services").get("services", [])
 
-    def prices(self, service: str, country: Optional[str] = None) -> Dict[str, Any]:
-        query = {"service": service}
-        if country:
-            query["country"] = country
-        return self._request("GET", "/prices?" + urllib.parse.urlencode(query))
+    def countries(self, service: str) -> Dict[str, Any]:
+        """Countries available for a service (same as the website)."""
+        return self._request("GET", "/countries?" + urllib.parse.urlencode({"service": service}))
+
+    def prices(self, service: str, country: str) -> Dict[str, Any]:
+        """All offers (Service 1, Service 2 ...) for service + ISO-2 country, VIP discount included."""
+        return self._request("GET", "/prices?" + urllib.parse.urlencode({"service": service, "country": country}))
 
     # ---- Siparişler --------------------------------------------------
-    def create_order(self, service: str, country: str, operator: str = "any") -> Dict[str, Any]:
-        return self._request("POST", "/order", {"service": service, "country": country, "operator": operator})
+    def create_order(self, service: str, country: str, offer: str = "any") -> Dict[str, Any]:
+        """offer = an offers[].offer value from prices(); "any" = cheapest in-stock offer."""
+        return self._request("POST", "/order", {"service": service, "country": country, "offer": offer})
 
     def get_order(self, order_id: int) -> Dict[str, Any]:
         return self._request("GET", f"/order/{int(order_id)}")

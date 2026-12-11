@@ -7,13 +7,13 @@ namespace AnindaSms;
  * AnındaSMS REST API istemcisi (bağımlılıksız, yalnızca ext-curl + ext-json).
  *
  *   $client = new \AnindaSms\Client('YOUR_API_KEY');
- *   $order  = $client->createOrder('wa', '62');
+ *   $order  = $client->createOrder('wa', 'TR');
  *   $sms    = $client->waitForCode($order['order_id']);
  */
 class Client
 {
     public const DEFAULT_BASE_URL = 'https://anindasms.com/api/v1';
-    public const VERSION = '1.0.0';
+    public const VERSION = '1.2.0';
 
     private string $apiKey;
     private string $baseUrl;
@@ -47,26 +47,28 @@ class Client
         return $this->request('GET', '/services')['services'] ?? [];
     }
 
-    /**
-     * Fiyat ve stok. $country verilirse tek ülkenin fiyatı döner,
-     * verilmezse ['service' => ..., 'prices' => [...]] döner.
-     */
-    public function prices(string $service, ?string $country = null): array
+    /** Countries available for a service: ['service' => 'wa', 'countries' => [['country' => 'TR', 'name' => ..., 'price_from' => ..., 'stock' => ...], ...]] */
+    public function countries(string $service): array
     {
-        $query = ['service' => $service];
-        if ($country !== null && $country !== '') {
-            $query['country'] = $country;
-        }
-        return $this->request('GET', '/prices?' . http_build_query($query));
+        return $this->request('GET', '/countries?' . http_build_query(['service' => $service]));
     }
 
-    /** Numara siparişi oluşturur. */
-    public function createOrder(string $service, string $country, string $operator = 'any'): array
+    /**
+     * All offers (Service 1, Service 2 ...) for a service + ISO-2 country, same as the website (VIP discount included).
+     * Returns ['price' => ..., 'offers' => [['offer' => '2', 'name' => 'Service 2', 'price' => ..., 'stock' => ...], ...]].
+     */
+    public function prices(string $service, string $country): array
+    {
+        return $this->request('GET', '/prices?' . http_build_query(['service' => $service, 'country' => $country]));
+    }
+
+    /** Creates a number order. $offer = an offers[].offer value from prices(); 'any' = cheapest in-stock offer. */
+    public function createOrder(string $service, string $country, string $offer = 'any'): array
     {
         return $this->request('POST', '/order', [
-            'service'  => $service,
-            'country'  => $country,
-            'operator' => $operator,
+            'service' => $service,
+            'country' => $country,
+            'offer'   => $offer,
         ]);
     }
 

@@ -14,7 +14,7 @@ import (
 
 const (
 	DefaultBaseURL = "https://anindasms.com/api/v1"
-	Version        = "1.0.0"
+	Version        = "1.2.0"
 )
 
 type APIError struct {
@@ -168,6 +168,7 @@ type OrderResponse struct {
 	Service   string  `json:"service"`
 	Country   string  `json:"country"`
 	Operator  *string `json:"operator"`
+	Offer     string  `json:"offer"`
 	Cost      float64 `json:"cost"`
 	Balance   float64 `json:"balance"`
 	Status    string  `json:"status"`
@@ -177,14 +178,34 @@ type OrderResponse struct {
 	ExpiresAt string  `json:"expires_at"`
 }
 
-func (c *Client) CreateOrder(service, country, operator string) (*OrderResponse, error) {
-	if operator == "" {
-		operator = "any"
+// Countries returns the countries available for a service (same list as the website).
+func (c *Client) Countries(service string) (json.RawMessage, error) {
+	var out json.RawMessage
+	if err := c.request("GET", "/countries?service="+url.QueryEscape(service), nil, &out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// Prices returns all offers (Service 1, Service 2 ...) for a service + ISO-2 country, VIP discount included.
+func (c *Client) Prices(service, country string) (json.RawMessage, error) {
+	u := fmt.Sprintf("/prices?service=%s&country=%s", url.QueryEscape(service), url.QueryEscape(country))
+	var out json.RawMessage
+	if err := c.request("GET", u, nil, &out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// CreateOrder buys a number. offer is an offers[].offer value from Prices(); empty = cheapest in-stock offer.
+func (c *Client) CreateOrder(service, country, offer string) (*OrderResponse, error) {
+	if offer == "" {
+		offer = "any"
 	}
 	body := map[string]string{
-		"service":  service,
-		"country":  country,
-		"operator": operator,
+		"service": service,
+		"country": country,
+		"offer":   offer,
 	}
 	var out OrderResponse
 	if err := c.request("POST", "/order", body, &out); err != nil {

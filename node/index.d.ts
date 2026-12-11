@@ -71,8 +71,9 @@ export class AnindaSMS {
 
   // SMS Verification
   services(): Promise<ServiceItem[]>;
-  prices(service: string, country?: string | null): Promise<any>;
-  createOrder(service: string, country: string, operator?: string): Promise<OrderResponse>;
+  countries(service: string): Promise<any>;
+  prices(service: string, country: string): Promise<any>;
+  createOrder(service: string, country: string, offer?: string): Promise<OrderResponse>;
   getOrder(orderId: number): Promise<OrderResponse>;
   cancelOrder(orderId: number): Promise<any>;
   completeOrder(orderId: number): Promise<any>;
