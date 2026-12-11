@@ -117,8 +117,9 @@ Tüm yanıtlar UTF-8 formatında JSON olarak döndürülür:
 ```
 
 ### Rate Limit (İstek Sınırları)
-* **Genel Limit:** 120 istek / dakika
+* **Genel Limit:** **VIP kademenize** göre değişir (`X-RateLimit-Limit` başlığına bakın; üst kademelerde sınırsız)
 * **Sipariş Oluşturma:** 30 istek / dakika
+* **API anahtarsız:** IP başına günde 3 istek (`401` döner)
 * Başlıklar: `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`
 
 ---
@@ -168,15 +169,45 @@ curl -X GET "https://anindasms.com/api/v1/countries?service=wa" \
 ```
 Sitedeki ülke listesinin aynısını döner. Ülke kodları ISO-2'dir (`TR`, `US`, `GB` …); fiyatlara VIP indiriminiz dahildir.
 
+**Örnek Yanıt:**
+```json
+{
+  "success": true,
+  "data": {
+    "service": "wa",
+    "countries": [
+      { "country": "TR", "name": "Turkey", "price_from": 38.82, "formatted": "₺38,82", "stock": 412, "available": true },
+      { "country": "GB", "name": "United Kingdom", "price_from": 24.50, "formatted": "₺24,50", "stock": 1280, "available": true }
+    ]
+  }
+}
+```
 
 ### 4. Ülke Fiyatları ve Stok (`GET /prices`)
-Belirli bir servis veya ülke için güncel fiyat ve stok durumunu döner.
+Seçilen servis ve ülke için tüm tekliflerin güncel fiyat ve stok durumunu döner (ülke zorunludur).
 ```bash
 curl -X GET "https://anindasms.com/api/v1/prices?service=wa&country=TR" \
   -H "Authorization: Bearer SIZIN_API_KEYINIZ"
 ```
 
 Sitedeki gibi **tüm teklifleri** (`Service 1`, `Service 2` …) fiyat ve stokla döner. Seçtiğiniz teklifin `offer` değerini `POST /order`'a gönderin (boş bırakılırsa en ucuz stoklu teklif alınır). SDK: `countries(service)`, `prices(service, country)`, `createOrder(service, country, offer)`.
+**Örnek Yanıt:**
+```json
+{
+  "success": true,
+  "data": {
+    "service": "wa",
+    "country": "TR",
+    "price": 38.82,
+    "currency": "TRY",
+    "offers": [
+      { "offer": "1", "name": "Service 1", "price": 38.82, "stock": 412, "available": true },
+      { "offer": "2", "name": "Service 2", "price": 41.10, "stock": 90, "available": true }
+    ]
+  }
+}
+```
+İkinci teklifi sipariş etmek için: `{"service":"wa","country":"TR","offer":"2"}`.
 
 ### 5. Numara Siparişi Oluştur (`POST /order`)
 Belirtilen servis ve ülke için geçici sanal numara tahsis eder.

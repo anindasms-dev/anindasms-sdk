@@ -118,8 +118,9 @@ All responses return UTF-8 encoded JSON:
 ```
 
 ### Rate Limiting
-* **General Limit:** 120 requests / minute
+* **General Limit:** depends on your **VIP tier** (see the `X-RateLimit-Limit` header; unlimited on top tiers)
 * **Order Creation:** 30 requests / minute
+* **Without an API key:** 3 requests / day per IP (returns `401`)
 * Headers: `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`
 
 ---
@@ -166,6 +167,19 @@ curl -X GET "https://anindasms.com/api/v1/countries?service=wa" \
 ```
 Returns the same country list as the website. Country codes are ISO-2 (`TR`, `US`, `GB` …); prices already include your VIP discount.
 
+**Sample Response:**
+```json
+{
+  "success": true,
+  "data": {
+    "service": "wa",
+    "countries": [
+      { "country": "TR", "name": "Turkey", "price_from": 38.82, "formatted": "₺38,82", "stock": 412, "available": true },
+      { "country": "GB", "name": "United Kingdom", "price_from": 24.50, "formatted": "₺24,50", "stock": 1280, "available": true }
+    ]
+  }
+}
+```
 
 ### 4. Prices & Live Stock (`GET /prices`)
 ```bash
@@ -174,6 +188,23 @@ curl -X GET "https://anindasms.com/api/v1/prices?service=wa&country=TR" \
 ```
 
 Returns **every offer** (`Service 1`, `Service 2` …) with price and stock, identical to the website. Send the chosen `offer` value to `POST /order` (omit it for the cheapest in-stock offer). SDK: `countries(service)`, `prices(service, country)`, `createOrder(service, country, offer)`.
+**Sample Response:**
+```json
+{
+  "success": true,
+  "data": {
+    "service": "wa",
+    "country": "TR",
+    "price": 38.82,
+    "currency": "TRY",
+    "offers": [
+      { "offer": "1", "name": "Service 1", "price": 38.82, "stock": 412, "available": true },
+      { "offer": "2", "name": "Service 2", "price": 41.10, "stock": 90, "available": true }
+    ]
+  }
+}
+```
+Order the second offer: `{"service":"wa","country":"TR","offer":"2"}`.
 
 ### 5. Create Order / Buy Number (`POST /order`)
 ```bash
@@ -459,7 +490,7 @@ curl -X POST "https://anindasms.com/api/v1/mail/orders/892/cancel" -H "Authoriza
 | HTTP Code | Error Reason | Description |
 | :--- | :--- | :--- |
 | `400 Bad Request` | Missing / Invalid Parameters | Required parameters missing or invalid format. |
-| `401 Unauthorized` | Invalid Authentication | API Key missing, invalid, or unauthorized. |
+| `401 Unauthorized` | Invalid Authentication | API Key missing, invalid, or unauthorized. Keyless requests are limited to 3 per day per IP. |
 | `402 Payment Required`| Insufficient Funds | Account balance lower than the item price. |
 | `403 Forbidden` | Access Prohibited | Service disabled, country closed, or IP blocked. |
 | `404 Not Found` | Resource Not Found | Order ID or catalog item not found. |
